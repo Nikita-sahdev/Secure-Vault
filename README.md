@@ -64,19 +64,53 @@ The application uses the browser-native **Web Crypto API** (`window.crypto.subtl
 
 ---
 
+## Project Structure
+
+```
+src/
+├── app/
+│   ├── layout.tsx          # Root layout with VaultProvider wrapping the app
+│   ├── page.tsx            # Entry point — shows UnlockVault or Dashboard
+│   └── globals.css         # Global styles and design tokens
+├── components/
+│   ├── UnlockVault/        # Master password form (create or unlock)
+│   ├── Dashboard/          # Main app layout: sidebar + secret detail panel
+│   ├── SecretList/         # Renders filtered list of secret cards
+│   ├── SecretCard/         # Individual secret item in the list
+│   ├── SecretForm/         # "Add Secret" modal with password generator toggle
+│   └── PasswordGenerator/  # Inline password generator (crypto.getRandomValues)
+├── context/
+│   └── VaultContext.tsx    # Global state via useReducer + React Context
+├── hooks/
+│   └── useVault.ts         # Convenience hook for consuming VaultContext
+├── services/
+│   ├── crypto.ts           # All Web Crypto API logic (PBKDF2, AES-GCM)
+│   └── storage.ts          # All localStorage read/write operations
+└── types/
+    └── vault.ts            # TypeScript interfaces (Secret, VaultState, etc.)
+```
+
+---
+
 ## Architectural Decisions
 
-1. **State Isolation:**
-   - **UI & Vault State:** Managed via React Context and `useReducer`. No business logic (encryption, decryption, persistence) lives inside UI components.
-   - **Key Isolation:** The derived `CryptoKey` is kept strictly in-memory within a React Ref (`useRef`) inside the `VaultProvider`. It is never stored in `localStorage` or `sessionStorage`. On page refresh, the application context is destroyed, returning the vault to its locked state.
+1. **Project Structure — Separation of Concerns:**
+   - **UI Components** (`src/components/`) contain only rendering and user interaction logic.
+   - **Encryption Logic** is isolated entirely in `src/services/crypto.ts`. It handles key derivation (PBKDF2), encryption (AES-GCM encrypt), and decryption. No component imports crypto functions directly.
+   - **Storage Logic** is isolated in `src/services/storage.ts`. It is the only file that reads/writes `localStorage`. The only permitted key is `"encryptedVault"`.
+   - **State Management** is handled in `src/context/VaultContext.tsx` using React `useReducer` + `Context`. All vault actions (unlock, lock, add, delete) are defined here and call the service layer.
 
-2. **Hydration Guards:**
-   - Since Next.js uses server-side rendering, `localStorage` and `SubtleCrypto` are unavailable during the initial compile/render on the server.
-   - We implement a React hydration guard in `page.tsx` that delays rendering until the client-side `useEffect` triggers, preventing SSR hydration mismatches.
+2. **State Management:**
+   - A single `useReducer` manages the entire vault state (locked/unlocked, secrets list, loading, errors).
+   - The derived `CryptoKey` is **never placed in React state**. It lives in a `useRef` inside `VaultProvider`, meaning it is in JavaScript memory only and is destroyed on page refresh — locking the vault automatically.
 
-3. **No External Dependencies:**
-   - Icons are styled using inline SVG components to minimize footprint.
-   - Cryptography is powered entirely by the standard browser `window.crypto` API.
+3. **Hydration Guards:**
+   - Since Next.js uses server-side rendering, `localStorage` and `SubtleCrypto` are unavailable during the initial server render.
+   - A React hydration guard in `page.tsx` delays rendering until the client-side `useEffect` fires, preventing SSR mismatches.
+
+4. **No External Dependencies:**
+   - Icons use inline SVG — no icon library needed.
+   - All cryptography uses the browser-native `window.crypto.subtle` API — no third-party crypto library.
 
 ---
 
