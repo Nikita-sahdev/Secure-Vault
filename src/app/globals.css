@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+:root {
+  /* Premium Dark Obsidian Palette */
+  --bg-primary: #09090b;       /* Zinc 950 */
+  --bg-secondary: #0f0f13;     /* Darker obsidian */
+  --bg-tertiary: #18181b;      /* Zinc 900 */
+  --border-light: rgba(255, 255, 255, 0.06);
+  --border-focus: #3b82f6;     /* Secure Blue */
+  
+  --text-primary: #f4f4f5;     /* Zinc 100 */
+  --text-secondary: #a1a1aa;   /* Zinc 400 */
+  --text-muted: #71717a;       /* Zinc 500 */
+  
+  --accent-cyan: #06b6d4;      /* Cyber Cyan */
+  --accent-blue: #3b82f6;      /* Vault Blue */
+  --accent-green: #10b981;     /* Secure Green */
+  --accent-red: #ef4444;       /* Danger Red */
+}
+
+@theme {
+  --color-bg-primary: var(--bg-primary);
+  --color-bg-secondary: var(--bg-secondary);
+  --color-bg-tertiary: var(--bg-tertiary);
+  --color-border-light: var(--border-light);
+  --color-border-focus: var(--border-focus);
+  
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-text-muted: var(--text-muted);
+  
+  --color-accent-cyan: var(--accent-cyan);
+  --color-accent-blue: var(--accent-blue);
+  --color-accent-green: var(--accent-green);
+  --color-accent-red: var(--accent-red);
+  
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+body {
+  background-color: var(--bg-primary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+  margin: 0;
+  padding: 0;
+}
+
+/* Custom Scrollbar for Obsidian Aesthetics */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--bg-tertiary);
+  border-radius: 4px;
+  border: 2px solid var(--bg-secondary);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #27272a; /* Zinc 800 */
+}
+
+/* Base custom classes */
+.glass-panel {
+  background: rgba(15, 15, 19, 0.7);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-light);
+}
+
+.glass-card {
+  background: rgba(24, 24, 27, 0.45);
+  backdrop-filter: blur(8px);
+  border: 1px solid var(--border-light);
+}
+
+/* Animations */
+@keyframes pulse-soft {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.6; }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 3s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+}
+
+/* Button & input transitions */
+input, button, select, textarea {
+  transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+}
